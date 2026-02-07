@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hardware Component Finder</title>
+
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; transition: 0.3s; }
+header { background: #1f2937; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+nav a { color: white; margin-left: 20px; text-decoration: none; font-weight: bold; cursor: pointer; }
+nav a:hover { text-decoration: underline; }
+#darkBtn { margin-left: 15px; padding: 6px 10px; border-radius: 6px; border: none; cursor: pointer; }
+
+.container { padding: 30px; max-width: 900px; margin: auto; }
+.search-box { display: flex; gap: 10px; margin-bottom: 10px; }
+input, select { padding: 10px; font-size: 16px; width: 100%; }
+button { padding: 10px 15px; font-size: 16px; background: #2563eb; color: white; border: none; cursor: pointer; }
+button:hover { background: #1d4ed8; }
+
+.card { background: white; padding: 15px; border-radius: 8px; margin-top: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.3s; }
+.hidden { display: none; }
+footer { text-align: center; padding: 15px; margin-top: 30px; background: #e5e7eb; }
+
+/* Dark Mode */
+.dark { background: #0f172a; color: #e2e8f0; }
+.dark header { background: #020617; }
+.dark .card { background: #1e293b; color: #e2e8f0; }
+.dark input, .dark select { background: #1e293b; color: white; border: 1px solid #334155; }
+.dark footer { background: #0f172a; color: #cbd5e1; }
+
+.suggestions { background: white; border-radius: 6px; max-height: 120px; overflow-y: auto; }
+.suggestions div { padding: 8px; cursor: pointer; }
+.suggestions div:hover { background: #ddd; }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🔧 Hardware Component Finder</h1>
+    <nav>
+        <a onclick="showPage('home')">Home</a>
+        <a onclick="showPage('profile')">Profile</a>
+        <a onclick="showPage('about')">About</a>
+        <button onclick="toggleDarkMode()" id="darkBtn">🌙</button>
+    </nav>
+</header>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="homePage">
+    <h2>Search Hardware Components</h2>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Enter component..." onkeyup="showSuggestions()" />
+        <button onclick="searchComponent()">Search</button>
+    </div>
+
+    <div id="suggestions" class="suggestions"></div>
+
+    <label>Filter by Category:</label>
+    <select id="categoryFilter" onchange="filterByCategory()">
+        <option value="all">All</option>
+        <option value="passive">Passive</option>
+        <option value="active">Active</option>
+        <option value="power">Power</option>
+    </select>
+
+    <div id="result"></div>
+
+    <h3>➕ Add New Component</h3>
+    <div class="card">
+        <input type="text" id="newName" placeholder="Component name"><br><br>
+        <input type="text" id="newDesc" placeholder="Description"><br><br>
+        <input type="text" id="newImg" placeholder="Image URL"><br><br>
+        <select id="newCategory">
+            <option value="passive">Passive</option>
+            <option value="active">Active</option>
+            <option value="power">Power</option>
+        </select><br><br>
+        <button onclick="addComponent()">Add Component</button>
+    </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profilePage" class="hidden">
+    <h2>👤 Profile</h2>
+    <div class="card">
+        <p><strong>Name:</strong> Mohanram</p>
+        <p><strong>Field:</strong> Electronics & Communication Engineering</p>
+        <p><strong>Skills:</strong> Python, C, C++, Java, Full Stack, Embedded Systems</p>
+    </div>
+</div>
+
+<!-- ABOUT -->
+<div id="aboutPage" class="hidden">
+    <h2>ℹ️ About</h2>
+    <div class="card">
+        <p>This website helps students search hardware components using a Map data structure.</p>
+        <p>Includes category filtering, suggestions, and user-added components.</p>
+    </div>
+</div>
+
+</div>
+
+<footer>© 2026 Hardware Finder | Student Project</footer>
+
+<script>
+// Map Data Structure
+const components = new Map([
+["resistor",{desc:"Limits current flow.",img:"https://upload.wikimedia.org/wikipedia/commons/3/3b/Resistors.jpg",cat:"passive"}],
+["capacitor",{desc:"Stores electrical energy.",img:"https://upload.wikimedia.org/wikipedia/commons/6/6c/Capacitors.jpg",cat:"passive"}],
+["diode",{desc:"Allows current in one direction.",img:"https://upload.wikimedia.org/wikipedia/commons/2/2e/Diode.jpg",cat:"active"}],
+["transistor",{desc:"Amplifies or switches signals.",img:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Transistors.agr.jpg",cat:"active"}],
+["battery",{desc:"Supplies electrical power.",img:"https://upload.wikimedia.org/wikipedia/commons/5/59/AA_Batteries.jpg",cat:"power"}]
+]);
+
+const bannedWords=["hack","weapon","bomb","kill"];
+
+function isInputSafe(text){ return !bannedWords.some(w=>text.includes(w)); }
+
+function searchComponent(){
+let input=document.getElementById("searchInput").value.toLowerCase().trim();
+let result=document.getElementById("result"); result.innerHTML="";
+if(!isInputSafe(input)){ result.innerHTML=`<div class="card">🚫 Invalid search.</div>`; return; }
+if(components.has(input)){
+let c=components.get(input);
+result.innerHTML=`<div class="card"><h3>${input.toUpperCase()}</h3>
+<img src="${c.img}" style="width:100%;max-height:250px;object-fit:cover;border-radius:8px">
+<p>${c.desc}</p><p><strong>Category:</strong> ${c.cat}</p></div>`;
+}else result.innerHTML=`<div class="card">❌ Not found</div>`;
+}
+
+function showSuggestions(){
+let val=document.getElementById("searchInput").value.toLowerCase();
+let sug=document.getElementById("suggestions"); sug.innerHTML="";
+if(val==="") return;
+components.forEach((v,k)=>{ if(k.includes(val)) sug.innerHTML+=`<div onclick="fillInput('${k}')">${k}</div>`; });
+}
+function fillInput(name){ document.getElementById("searchInput").value=name; document.getElementById("suggestions").innerHTML=""; }
+
+function filterByCategory(){
+let cat=document.getElementById("categoryFilter").value;
+let result=document.getElementById("result"); result.innerHTML="";
+components.forEach((v,k)=>{ if(cat==="all"||v.cat===cat) result.innerHTML+=`<div class="card"><h3>${k}</h3><p>${v.desc}</p><p><strong>${v.cat}</strong></p></div>`; });
+}
+
+function addComponent(){
+let n=newName.value.toLowerCase(), d=newDesc.value, i=newImg.value, c=newCategory.value;
+if(!n||!d||!i) return alert("Fill all fields");
+components.set(n,{desc:d,img:i,cat:c});
+alert("Component Added!");
+}
+
+function showPage(p){
+homePage.classList.add("hidden"); profilePage.classList.add("hidden"); aboutPage.classList.add("hidden");
+if(p==="home") homePage.classList.remove("hidden");
+if(p==="profile") profilePage.classList.remove("hidden");
+if(p==="about") aboutPage.classList.remove("hidden");
+}
+
+function toggleDarkMode(){
+document.body.classList.toggle("dark");
+darkBtn.textContent=document.body.classList.contains("dark")?"☀️":"🌙";
+}
+</script>
+
+</body>
+</html>
