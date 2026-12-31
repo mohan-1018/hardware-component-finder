@@ -1,171 +1,1028 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Hardware Component Finder</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardware Component Finder — ECE Reference Hub</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0891b2;
+      --success: #059669;
+      --danger: #e11d48;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --header-bg: rgba(15, 23, 42, 0.94);
+    }
 
-<style>
-body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; transition: 0.3s; }
-header { background: #1f2937; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
-nav a { color: white; margin-left: 20px; text-decoration: none; font-weight: bold; cursor: pointer; }
-nav a:hover { text-decoration: underline; }
-#darkBtn { margin-left: 15px; padding: 6px 10px; border-radius: 6px; border: none; cursor: pointer; }
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #22d3ee;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --header-bg: rgba(2, 6, 23, 0.95);
+    }
 
-.container { padding: 30px; max-width: 900px; margin: auto; }
-.search-box { display: flex; gap: 10px; margin-bottom: 10px; }
-input, select { padding: 10px; font-size: 16px; width: 100%; }
-button { padding: 10px 15px; font-size: 16px; background: #2563eb; color: white; border: none; cursor: pointer; }
-button:hover { background: #1d4ed8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-.card { background: white; padding: 15px; border-radius: 8px; margin-top: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.3s; }
-.hidden { display: none; }
-footer { text-align: center; padding: 15px; margin-top: 30px; background: #e5e7eb; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s, color 0.25s;
+    }
 
-/* Dark Mode */
-.dark { background: #0f172a; color: #e2e8f0; }
-.dark header { background: #020617; }
-.dark .card { background: #1e293b; color: #e2e8f0; }
-.dark input, .dark select { background: #1e293b; color: white; border: 1px solid #334155; }
-.dark footer { background: #0f172a; color: #cbd5e1; }
+    header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
 
-.suggestions { background: white; border-radius: 6px; max-height: 120px; overflow-y: auto; }
-.suggestions div { padding: 8px; cursor: pointer; }
-.suggestions div:hover { background: #ddd; }
-</style>
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    nav button {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    nav button:hover, nav button.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    #darkBtn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 11px;
+      margin-left: 6px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+      flex: 1;
+    }
+
+    .hero {
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero h1 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+    }
+
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      position: relative;
+    }
+
+    .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .search-wrap { flex: 1; min-width: 220px; position: relative; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .btn {
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--primary); }
+    .btn-danger {
+      background: rgba(225, 29, 72, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(225, 29, 72, 0.28);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .suggestions {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 25;
+      display: none;
+    }
+
+    .suggestions.open { display: block; }
+
+    .suggestion-item {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:hover { background: var(--surface-2); }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .pill:hover { border-color: var(--primary); color: var(--text); }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover { transform: translateY(-3px); border-color: var(--primary); }
+
+    .card-media {
+      height: 150px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-media .fallback-icon {
+      font-size: 2.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--muted);
+    }
+
+    .card-media .fallback-icon span { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .cat-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #f8fafc;
+      backdrop-filter: blur(4px);
+    }
+
+    .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; text-transform: capitalize; }
+    .card-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.48; flex: 1; }
+    .card-spec {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--accent);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .card-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-top: 28px;
+    }
+
+    .section-card h2 { font-size: 1.2rem; margin-bottom: 14px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .hidden { display: none !important; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    /* Profile & About */
+    .profile-header { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+    .avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      font-size: 1.7rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .skill-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+      backdrop-filter: blur(4px);
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .modal .card-media { height: 210px; }
+    .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      z-index: 80;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+  </style>
 </head>
-
 <body>
-
-<header>
-    <h1>🔧 Hardware Component Finder</h1>
+  <header>
+    <div class="brand">
+      <span>🔧 Hardware Component Finder</span>
+      <span class="badge brand-tag">ECE Hub</span>
+    </div>
     <nav>
-        <a onclick="showPage('home')">Home</a>
-        <a onclick="showPage('profile')">Profile</a>
-        <a onclick="showPage('about')">About</a>
-        <button onclick="toggleDarkMode()" id="darkBtn">🌙</button>
+      <button type="button" class="active" data-page="home">Home</button>
+      <button type="button" data-page="profile">Profile</button>
+      <button type="button" data-page="about">About</button>
+      <button type="button" id="darkBtn" aria-label="Toggle dark mode">🌙</button>
     </nav>
-</header>
+  </header>
 
-<div class="container">
+  <main class="container">
+    <!-- HOME PAGE -->
+    <section id="homePage">
+      <div class="hero">
+        <div>
+          <h1>Explore Electronic Components</h1>
+          <p>Fast <code>O(1)</code> lookup powered by a JavaScript <strong>Map</strong> with category filtering, quick specs &amp; custom entries.</p>
+        </div>
+        <div class="stat-pill" id="countPill">0 components indexed</div>
+      </div>
 
-<!-- HOME -->
-<div id="homePage">
-    <h2>Search Hardware Components</h2>
+      <div class="search-panel">
+        <div class="search-row">
+          <div class="search-wrap">
+            <input type="text" id="searchInput" placeholder="Search resistor, ESP32, MPU6050, L298N..." autocomplete="off" />
+            <div id="suggestions" class="suggestions"></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="searchBtn">Search</button>
+          <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
+        </div>
 
-    <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Enter component..." onkeyup="showSuggestions()" />
-        <button onclick="searchComponent()">Search</button>
+        <div class="filter-pills" id="filterPills">
+          <button type="button" class="pill active" data-cat="all">All</button>
+          <button type="button" class="pill" data-cat="passive">Passive</button>
+          <button type="button" class="pill" data-cat="active">Active</button>
+          <button type="button" class="pill" data-cat="power">Power</button>
+          <button type="button" class="pill" data-cat="sensor">Sensors &amp; MCU</button>
+        </div>
+      </div>
+
+      <div id="componentGrid" class="grid"></div>
+
+      <div class="section-card">
+        <h2>➕ Add Custom Component</h2>
+        <form id="addForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="newName">Component Name *</label>
+              <input type="text" id="newName" placeholder="e.g. Ultrasonic HC-SR04" required />
+            </div>
+            <div class="form-group">
+              <label for="newCategory">Category *</label>
+              <select id="newCategory">
+                <option value="passive">Passive</option>
+                <option value="active">Active</option>
+                <option value="power">Power</option>
+                <option value="sensor">Sensors &amp; MCU</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="newSpec">Key Spec (optional)</label>
+              <input type="text" id="newSpec" placeholder="e.g. 5V DC • 2–400 cm range" />
+            </div>
+            <div class="form-group">
+              <label for="newImg">Image URL (optional)</label>
+              <input type="url" id="newImg" placeholder="https://example.com/image.jpg" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label for="newDesc">Description *</label>
+            <input type="text" id="newDesc" placeholder="Short explanation of what it does" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Save to Catalog</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PROFILE PAGE -->
+    <section id="profilePage" class="hidden">
+      <div class="section-card" style="margin-top: 0;">
+        <div class="profile-header">
+          <div class="avatar">M</div>
+          <div>
+            <h2 style="margin-bottom: 4px;">Mohanram C</h2>
+            <p style="color: var(--muted);">B.E. Electronics &amp; Communication Engineering • M. Kumarasamy College of Engineering</p>
+          </div>
+        </div>
+        <p style="color: var(--muted); line-height: 1.6;">
+          Passionate about building embedded IoT systems, predictive maintenance dashboards, and clean web tools for engineering students.
+        </p>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">C / C++</span>
+          <span class="skill-tag">Java</span>
+          <span class="skill-tag">ESP32 &amp; Arduino</span>
+          <span class="skill-tag">Embedded Systems</span>
+          <span class="skill-tag">React &amp; TypeScript</span>
+          <span class="skill-tag">HTML / CSS / JS</span>
+        </div>
+        <div style="margin-top: 20px;">
+          <a href="https://github.com/mohan-1018" class="btn btn-primary" style="display:inline-block; text-decoration:none;">Visit GitHub (@mohan-1018) ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT PAGE -->
+    <section id="aboutPage" class="hidden">
+      <div class="section-card" style="margin-top: 0;">
+        <h2>ℹ️ About Hardware Component Finder</h2>
+        <p style="color: var(--muted); line-height: 1.65; margin-bottom: 14px;">
+          This web application helps ECE students quickly look up common electronic components, key specifications, and categories using a <strong>JavaScript <code>Map</code></strong> data structure for fast <code>O(1)</code> exact key lookups.
+        </p>
+        <ul style="color: var(--muted); line-height: 1.8; padding-left: 20px;">
+          <li>Instant autocomplete search &amp; category pill filters (Passive, Active, Power, Sensors &amp; MCU).</li>
+          <li>Offline-safe SVG fallback cards when external images are unavailable.</li>
+          <li>Add and delete custom components saved automatically in <code>localStorage</code>.</li>
+          <li>Persistent Dark / Light theme toggle.</li>
+          <li>Safe DOM rendering (no raw HTML injection from user entries) and basic input validation.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- DETAIL MODAL -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="card-media" id="modalMedia"></div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <h2 id="modalTitle" style="text-transform:capitalize;"></h2>
+          <span id="modalCat" class="skill-tag" style="text-transform:uppercase; font-size:0.72rem;"></span>
+        </div>
+        <p id="modalDesc" style="color: var(--muted); line-height: 1.6;"></p>
+        <div id="modalSpec" class="card-spec"></div>
+        <div id="modalUse" style="font-size:0.88rem; color: var(--muted);"></div>
+        <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+          <button type="button" class="btn btn-primary" id="closeModalBtn">Close</button>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <div id="suggestions" class="suggestions"></div>
+  <div id="toast" class="toast" role="status"></div>
 
-    <label>Filter by Category:</label>
-    <select id="categoryFilter" onchange="filterByCategory()">
-        <option value="all">All</option>
-        <option value="passive">Passive</option>
-        <option value="active">Active</option>
-        <option value="power">Power</option>
-    </select>
+  <footer>
+    © 2026 Hardware Component Finder • Built by <a href="https://github.com/mohan-1018">Mohanram C (@mohan-1018)</a>
+  </footer>
 
-    <div id="result"></div>
+  <script>
+    const STORAGE_KEY = "hcf_custom_components_v1";
+    const THEME_KEY = "hcf_theme";
 
-    <h3>➕ Add New Component</h3>
-    <div class="card">
-        <input type="text" id="newName" placeholder="Component name"><br><br>
-        <input type="text" id="newDesc" placeholder="Description"><br><br>
-        <input type="text" id="newImg" placeholder="Image URL"><br><br>
-        <select id="newCategory">
-            <option value="passive">Passive</option>
-            <option value="active">Active</option>
-            <option value="power">Power</option>
-        </select><br><br>
-        <button onclick="addComponent()">Add Component</button>
-    </div>
-</div>
+    const categoryMeta = {
+      passive: { label: "Passive", icon: "⚡" },
+      active: { label: "Active", icon: "🔌" },
+      power: { label: "Power", icon: "🔋" },
+      sensor: { label: "Sensors & MCU", icon: "📡" }
+    };
 
-<!-- PROFILE -->
-<div id="profilePage" class="hidden">
-    <h2>👤 Profile</h2>
-    <div class="card">
-        <p><strong>Name:</strong> Mohanram</p>
-        <p><strong>Field:</strong> Electronics & Communication Engineering</p>
-        <p><strong>Skills:</strong> Python, C, C++, Java, Full Stack, Embedded Systems</p>
-    </div>
-</div>
+    const defaultComponents = [
+      ["resistor", {
+        desc: "Limits electrical current flow and divides voltage in electronic circuits.",
+        spec: "Rated by Ω (ohms) & wattage (e.g. 1/4W)",
+        use: "LED current limiting, pull-up/pull-down resistors, voltage dividers.",
+        img: "https://upload.wikimedia.org/wikipedia/commons/3/3b/Resistors.jpg",
+        cat: "passive"
+      }],
+      ["capacitor", {
+        desc: "Stores energy in an electric field; filters noise and stabilizes power rails.",
+        spec: "Measured in Farads (µF / nF / pF)",
+        use: "Decoupling, smoothing power supplies, timing RC circuits.",
+        img: "https://upload.wikimedia.org/wikipedia/commons/6/6c/Capacitors.jpg",
+        cat: "passive"
+      }],
+      ["inductor", {
+        desc: "Stores energy in a magnetic field and resists rapid changes in current.",
+        spec: "Measured in Henrys (µH / mH)",
+        use: "Buck/boost converters, RF filters, EMI suppression.",
+        img: "",
+        cat: "passive"
+      }],
+      ["potentiometer", {
+        desc: "Variable three-terminal resistor used to manually adjust voltage or resistance.",
+        spec: "Common values: 1kΩ, 10kΩ, 100kΩ",
+        use: "Volume knobs, OLED/LCD contrast control, analog dimming.",
+        img: "",
+        cat: "passive"
+      }],
+      ["diode", {
+        desc: "Semiconductor device allowing current to flow primarily in one direction.",
+        spec: "Forward drop ~0.7V (Si) / ~0.3V (Schottky)",
+        use: "Rectifiers, reverse-polarity & flyback protection.",
+        img: "https://upload.wikimedia.org/wikipedia/commons/2/2e/Diode.jpg",
+        cat: "active"
+      }],
+      ["transistor", {
+        desc: "Amplifies or electronically switches analog and digital signals (BJT / MOSFET).",
+        spec: "NPN/PNP BJT or N/P-Channel MOSFET",
+        use: "Relay/motor switching, audio amplifiers, logic gates.",
+        img: "https://upload.wikimedia.org/wikipedia/commons/3/3a/Transistors.agr.jpg",
+        cat: "active"
+      }],
+      ["led", {
+        desc: "Light Emitting Diode producing visible or IR light when forward-biased.",
+        spec: "1.8V–3.3V forward voltage, ~10–20 mA",
+        use: "Status indicators, displays, optical signaling.",
+        img: "",
+        cat: "active"
+      }],
+      ["l298n", {
+        desc: "Dual full-bridge analog power IC driver for controlling DC and stepper motors.",
+        spec: "5V–35V supply • Up to 2A per channel • PWM",
+        use: "Motor direction/speed control in robotics and IoT rigs.",
+        img: "",
+        cat: "active"
+      }],
+      ["battery", {
+        desc: "Portable electrochemical energy source powering embedded and motor circuits.",
+        spec: "AA 1.5V • Li-ion 18650 3.7V nominal",
+        use: "Portable IoT nodes, mobile robots, backup supplies.",
+        img: "https://upload.wikimedia.org/wikipedia/commons/5/59/AA_Batteries.jpg",
+        cat: "power"
+      }],
+      ["lm7805", {
+        desc: "Linear voltage regulator outputting a fixed, stable +5V DC supply rail.",
+        spec: "Input 7V–25V → Regulated 5V @ 1A",
+        use: "Powering microcontrollers and 5V sensors from higher batteries.",
+        img: "",
+        cat: "power"
+      }],
+      ["esp32", {
+        desc: "Dual-core 32-bit Wi-Fi + Bluetooth microcontroller built for IoT edge applications.",
+        spec: "240 MHz • 3.3V logic • ADC/PWM/I2C/SPI/UART",
+        use: "Smart telemetry hubs, web servers, wireless motor monitoring.",
+        img: "",
+        cat: "sensor"
+      }],
+      ["mpu6050", {
+        desc: "6-axis MEMS Inertial Measurement Unit combining 3-axis accelerometer & gyroscope.",
+        spec: "I2C (0x68) • 16-bit internal ADC • 3.3V–5V",
+        use: "Vibration RMS tracking, tilt sensing, flight controllers.",
+        img: "",
+        cat: "sensor"
+      }],
+      ["dht22", {
+        desc: "Calibrated digital temperature and relative humidity sensor.",
+        spec: "-40°C to +80°C • 0–100% RH • Single-wire bus",
+        use: "Motor casing thermal monitoring and ambient weather nodes.",
+        img: "",
+        cat: "sensor"
+      }],
+      ["ssd1306 oled", {
+        desc: "Compact 0.96-inch monochrome OLED screen for crisp local telemetry display.",
+        spec: "128×64 pixels • I2C (0x3C) • Low power",
+        use: "Displaying live IP address, sensor metrics, and fault alerts.",
+        img: "",
+        cat: "sensor"
+      }]
+    ];
 
-<!-- ABOUT -->
-<div id="aboutPage" class="hidden">
-    <h2>ℹ️ About</h2>
-    <div class="card">
-        <p>This website helps students search hardware components using a Map data structure.</p>
-        <p>Includes category filtering, suggestions, and user-added components.</p>
-    </div>
-</div>
+    const components = new Map(defaultComponents);
+    const bannedWords = ["hack", "weapon", "bomb", "kill"];
+    let activeCategory = "all";
 
-</div>
+    function loadCustomComponents() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        saved.forEach(([key, value]) => {
+          components.set(key, { ...value, custom: true });
+        });
+      } catch {
+        // Ignore corrupted storage
+      }
+    }
 
-<footer>© 2026 Hardware Finder | Student Project</footer>
+    function saveCustomComponents() {
+      const customEntries = [];
+      components.forEach((value, key) => {
+        if (value.custom) customEntries.push([key, value]);
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customEntries));
+    }
 
-<script>
-// Map Data Structure
-const components = new Map([
-["resistor",{desc:"Limits current flow.",img:"https://upload.wikimedia.org/wikipedia/commons/3/3b/Resistors.jpg",cat:"passive"}],
-["capacitor",{desc:"Stores electrical energy.",img:"https://upload.wikimedia.org/wikipedia/commons/6/6c/Capacitors.jpg",cat:"passive"}],
-["diode",{desc:"Allows current in one direction.",img:"https://upload.wikimedia.org/wikipedia/commons/2/2e/Diode.jpg",cat:"active"}],
-["transistor",{desc:"Amplifies or switches signals.",img:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Transistors.agr.jpg",cat:"active"}],
-["battery",{desc:"Supplies electrical power.",img:"https://upload.wikimedia.org/wikipedia/commons/5/59/AA_Batteries.jpg",cat:"power"}]
-]);
+    function isInputSafe(text) {
+      return !bannedWords.some((word) => text.includes(word));
+    }
 
-const bannedWords=["hack","weapon","bomb","kill"];
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
 
-function isInputSafe(text){ return !bannedWords.some(w=>text.includes(w)); }
+    function buildMediaElement(name, item) {
+      const media = document.createElement("div");
+      media.className = "card-media";
 
-function searchComponent(){
-let input=document.getElementById("searchInput").value.toLowerCase().trim();
-let result=document.getElementById("result"); result.innerHTML="";
-if(!isInputSafe(input)){ result.innerHTML=`<div class="card">🚫 Invalid search.</div>`; return; }
-if(components.has(input)){
-let c=components.get(input);
-result.innerHTML=`<div class="card"><h3>${input.toUpperCase()}</h3>
-<img src="${c.img}" style="width:100%;max-height:250px;object-fit:cover;border-radius:8px">
-<p>${c.desc}</p><p><strong>Category:</strong> ${c.cat}</p></div>`;
-}else result.innerHTML=`<div class="card">❌ Not found</div>`;
-}
+      const badge = document.createElement("span");
+      badge.className = "cat-badge";
+      badge.textContent = (categoryMeta[item.cat]?.label || item.cat);
+      media.appendChild(badge);
 
-function showSuggestions(){
-let val=document.getElementById("searchInput").value.toLowerCase();
-let sug=document.getElementById("suggestions"); sug.innerHTML="";
-if(val==="") return;
-components.forEach((v,k)=>{ if(k.includes(val)) sug.innerHTML+=`<div onclick="fillInput('${k}')">${k}</div>`; });
-}
-function fillInput(name){ document.getElementById("searchInput").value=name; document.getElementById("suggestions").innerHTML=""; }
+      const makeFallback = () => {
+        const fb = document.createElement("div");
+        fb.className = "fallback-icon";
+        fb.textContent = categoryMeta[item.cat]?.icon || "🧩";
+        const sub = document.createElement("span");
+        sub.textContent = name;
+        fb.appendChild(sub);
+        return fb;
+      };
 
-function filterByCategory(){
-let cat=document.getElementById("categoryFilter").value;
-let result=document.getElementById("result"); result.innerHTML="";
-components.forEach((v,k)=>{ if(cat==="all"||v.cat===cat) result.innerHTML+=`<div class="card"><h3>${k}</h3><p>${v.desc}</p><p><strong>${v.cat}</strong></p></div>`; });
-}
+      if (item.img && /^https?:\/\//i.test(item.img)) {
+        const img = document.createElement("img");
+        img.src = item.img;
+        img.alt = name;
+        img.loading = "lazy";
+        img.addEventListener("error", () => {
+          img.replaceWith(makeFallback());
+        });
+        media.appendChild(img);
+      } else {
+        media.appendChild(makeFallback());
+      }
 
-function addComponent(){
-let n=newName.value.toLowerCase(), d=newDesc.value, i=newImg.value, c=newCategory.value;
-if(!n||!d||!i) return alert("Fill all fields");
-components.set(n,{desc:d,img:i,cat:c});
-alert("Component Added!");
-}
+      return media;
+    }
 
-function showPage(p){
-homePage.classList.add("hidden"); profilePage.classList.add("hidden"); aboutPage.classList.add("hidden");
-if(p==="home") homePage.classList.remove("hidden");
-if(p==="profile") profilePage.classList.remove("hidden");
-if(p==="about") aboutPage.classList.remove("hidden");
-}
+    function openDetailModal(name, item) {
+      const modal = document.getElementById("detailModal");
+      const mediaSlot = document.getElementById("modalMedia");
+      mediaSlot.replaceChildren(...buildMediaElement(name, item).childNodes);
+      document.getElementById("modalTitle").textContent = name;
+      document.getElementById("modalCat").textContent = categoryMeta[item.cat]?.label || item.cat;
+      document.getElementById("modalDesc").textContent = item.desc;
+      const specEl = document.getElementById("modalSpec");
+      specEl.textContent = item.spec ? `Spec: ${item.spec}` : "Spec: User-added component";
+      const useEl = document.getElementById("modalUse");
+      useEl.textContent = item.use ? `Common uses: ${item.use}` : "";
+      modal.classList.remove("hidden");
+    }
 
-function toggleDarkMode(){
-document.body.classList.toggle("dark");
-darkBtn.textContent=document.body.classList.contains("dark")?"☀️":"🌙";
-}
-</script>
+    function renderGrid(query = "") {
+      const grid = document.getElementById("componentGrid");
+      const countPill = document.getElementById("countPill");
+      grid.innerHTML = "";
+      countPill.textContent = `${components.size} components indexed`;
 
+      const trimmed = query.toLowerCase().trim();
+      if (trimmed && !isInputSafe(trimmed)) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "🚫 Invalid search term. Please enter a valid electronic component name.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      let matches = 0;
+      components.forEach((item, name) => {
+        const catOk = activeCategory === "all" || item.cat === activeCategory;
+        const textOk = !trimmed || name.includes(trimmed) || item.desc.toLowerCase().includes(trimmed) || (item.spec || "").toLowerCase().includes(trimmed);
+        if (!catOk || !textOk) return;
+        matches += 1;
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.appendChild(buildMediaElement(name, item));
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const title = document.createElement("h3");
+        title.className = "card-title";
+        title.textContent = name;
+        body.appendChild(title);
+
+        const desc = document.createElement("p");
+        desc.className = "card-desc";
+        desc.textContent = item.desc;
+        body.appendChild(desc);
+
+        if (item.spec) {
+          const spec = document.createElement("div");
+          spec.className = "card-spec";
+          spec.textContent = item.spec;
+          body.appendChild(spec);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "btn btn-ghost";
+        viewBtn.style.padding = "7px 12px";
+        viewBtn.style.fontSize = "0.82rem";
+        viewBtn.textContent = "Details";
+        viewBtn.addEventListener("click", () => openDetailModal(name, item));
+        actions.appendChild(viewBtn);
+
+        if (item.custom) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => {
+            components.delete(name);
+            saveCustomComponents();
+            renderGrid(document.getElementById("searchInput").value);
+            showToast(`Removed "${name}"`);
+          });
+          actions.appendChild(delBtn);
+        }
+
+        body.appendChild(actions);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+
+      if (matches === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = `❌ No components found for "${query || activeCategory}". Try adding it below!`;
+        grid.appendChild(empty);
+      }
+    }
+
+    function updateSuggestions() {
+      const input = document.getElementById("searchInput");
+      const box = document.getElementById("suggestions");
+      const val = input.value.toLowerCase().trim();
+      box.innerHTML = "";
+
+      if (!val || !isInputSafe(val)) {
+        box.classList.remove("open");
+        return;
+      }
+
+      let found = 0;
+      components.forEach((item, name) => {
+        if (!name.includes(val) || found >= 6) return;
+        found += 1;
+        const row = document.createElement("div");
+        row.className = "suggestion-item";
+
+        const label = document.createElement("span");
+        label.style.textTransform = "capitalize";
+        label.textContent = name;
+
+        const cat = document.createElement("span");
+        cat.style.fontSize = "0.75rem";
+        cat.style.color = "var(--muted)";
+        cat.textContent = categoryMeta[item.cat]?.label || item.cat;
+
+        row.append(label, cat);
+        row.addEventListener("click", () => {
+          input.value = name;
+          box.classList.remove("open");
+          activeCategory = "all";
+          syncFilterPills();
+          renderGrid(name);
+        });
+        box.appendChild(row);
+      });
+
+      box.classList.toggle("open", found > 0);
+    }
+
+    function syncFilterPills() {
+      document.querySelectorAll(".pill").forEach((pill) => {
+        pill.classList.toggle("active", pill.dataset.cat === activeCategory);
+      });
+    }
+
+    // Event bindings
+    const searchInput = document.getElementById("searchInput");
+    searchInput.addEventListener("input", () => {
+      updateSuggestions();
+      renderGrid(searchInput.value);
+    });
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        document.getElementById("suggestions").classList.remove("open");
+        renderGrid(searchInput.value);
+      }
+    });
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      document.getElementById("suggestions").classList.remove("open");
+      renderGrid(searchInput.value);
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      activeCategory = "all";
+      syncFilterPills();
+      document.getElementById("suggestions").classList.remove("open");
+      renderGrid("");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) {
+        document.getElementById("suggestions").classList.remove("open");
+      }
+    });
+
+    document.querySelectorAll(".pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        activeCategory = pill.dataset.cat;
+        syncFilterPills();
+        renderGrid(searchInput.value);
+      });
+    });
+
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("newName").value.trim().toLowerCase();
+      const desc = document.getElementById("newDesc").value.trim();
+      const spec = document.getElementById("newSpec").value.trim();
+      const img = document.getElementById("newImg").value.trim();
+      const cat = document.getElementById("newCategory").value;
+
+      if (!name || !desc) return showToast("Please fill component name and description.");
+      if (!isInputSafe(name) || !isInputSafe(desc)) return showToast("Invalid text detected.");
+      if (img && !/^https?:\/\//i.test(img)) return showToast("Image URL must start with http:// or https://");
+
+      components.set(name, { desc, spec, img, cat, use: "Added via custom catalog form.", custom: true });
+      saveCustomComponents();
+      e.target.reset();
+      activeCategory = "all";
+      syncFilterPills();
+      searchInput.value = "";
+      renderGrid("");
+      showToast(`Added "${name}" to catalog ✅`);
+    });
+
+    document.querySelectorAll("nav button[data-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.page;
+        ["home", "profile", "about"].forEach((page) => {
+          document.getElementById(`${page}Page`).classList.toggle("hidden", page !== target);
+        });
+        document.querySelectorAll("nav button[data-page]").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    const darkBtn = document.getElementById("darkBtn");
+    function applyTheme(mode) {
+      document.body.classList.toggle("dark", mode === "dark");
+      darkBtn.textContent = mode === "dark" ? "☀️" : "🌙";
+      localStorage.setItem(THEME_KEY, mode);
+    }
+    darkBtn.addEventListener("click", () => {
+      applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.add("hidden");
+    });
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") {
+        document.getElementById("detailModal").classList.add("hidden");
+      }
+    });
+
+    // Init
+    loadCustomComponents();
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    renderGrid("");
+  </script>
 </body>
 </html>
